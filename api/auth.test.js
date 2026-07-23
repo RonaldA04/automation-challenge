@@ -11,9 +11,15 @@ describe('Authentication API', () => {
             password: config.credentials.api.password
         };
 
+        console.log('==============================');
+        console.log('BASE_API_URL:', config.api.baseUrl);
+        console.log('API_USERNAME:', config.credentials.api.username);
+        console.log('API_PASSWORD exists:', !!config.credentials.api.password);
+        console.log('API_PASSWORD length:', config.credentials.api.password?.length);
+        console.log('==============================');
+
         // Act
         const response = await apiClient.post('/auth', credentials);
-
 
         // Assert
         expect(response.status).toBe(200);

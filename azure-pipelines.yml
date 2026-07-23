@@ -6,6 +6,13 @@ pool:
 
 variables:
   NODE_VERSION: '24.x'
+  BASE_API_URL: 'https://restful-booker.herokuapp.com'
+  BASE_WEB_URL: 'https://www.saucedemo.com'
+  API_USERNAME: 'admin'
+  API_PASSWORD: 'password123'
+  WEB_USERNAME: 'standard_user'
+  WEB_PASSWORD: 'secret_sauce'
+  BROWSER: 'chrome'
 
 steps:
 
@@ -17,12 +24,10 @@ steps:
 - script: |
     node -v
     npm -v
-    echo ===== CURRENT DIRECTORY =====
-    cd
-    echo ===== FILES =====
-    dir
-    echo ===== PACKAGE.JSON =====
-    type package.json
+    echo ===== VARIABLES =====
+    echo BASE_API_URL=%BASE_API_URL%
+    echo API_USERNAME=%API_USERNAME%
+    echo API_PASSWORD=%API_PASSWORD%
   displayName: 'Debug pipeline'
 
 - script: |

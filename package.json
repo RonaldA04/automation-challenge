@@ -8,7 +8,8 @@
     "test:api": "jest api",
     "test:web": "jest tests",
     "test:chrome": "cross-env BROWSER=chrome jest tests",
-    "test:edge": "cross-env BROWSER=edge jest tests"
+    "test:edge": "cross-env BROWSER=edge jest tests",
+    "test:all": "npm run test:api && npm run test:web"
   },
   "keywords": [],
   "author": "",

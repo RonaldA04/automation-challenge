@@ -15,6 +15,17 @@ steps:
     versionSpec: $(NODE_VERSION)
 
 - script: |
+    node -v
+    npm -v
+    echo ===== CURRENT DIRECTORY =====
+    cd
+    echo ===== FILES =====
+    dir
+    echo ===== PACKAGE.JSON =====
+    type package.json
+  displayName: 'Debug pipeline'
+
+- script: |
     npm ci
   displayName: 'Install dependencies'
 

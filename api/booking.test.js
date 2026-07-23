@@ -1,4 +1,11 @@
-const apiClient = require('../utils/ApiClient');
+const {
+    createBooking,
+    getBooking,
+    updateBooking,
+    patchBooking,
+    deleteBooking
+} = require('../utils/BookingHelper');
+
 const { getToken } = require('../utils/AuthHelper');
 const bookingData = require('../data/booking.json');
 
@@ -13,46 +20,37 @@ describe('Booking API', () => {
 
     test('Debe crear una reserva', async () => {
 
-        // Arrange
-
         // Act
-        const response = await apiClient.post('/booking', bookingData);
+        const booking = await createBooking(bookingData);
+
+        // Guardar ID para los siguientes tests
+        bookingId = booking.bookingid;
 
         // Assert
-        expect(response.status).toBe(200);
+        expect(booking.bookingid).toBeDefined();
 
-        expect(response.data).toHaveProperty('bookingid');
-        expect(response.data).toHaveProperty('booking');
-
-        bookingId = response.data.bookingid;
-
-        expect(response.data.booking.firstname).toBe(bookingData.firstname);
-        expect(response.data.booking.lastname).toBe(bookingData.lastname);
-        expect(response.data.booking.totalprice).toBe(bookingData.totalprice);
-        expect(response.data.booking.depositpaid).toBe(bookingData.depositpaid);
-        expect(response.data.booking.additionalneeds).toBe(bookingData.additionalneeds);
+        expect(booking.booking.firstname).toBe(bookingData.firstname);
+        expect(booking.booking.lastname).toBe(bookingData.lastname);
+        expect(booking.booking.totalprice).toBe(bookingData.totalprice);
+        expect(booking.booking.depositpaid).toBe(bookingData.depositpaid);
+        expect(booking.booking.additionalneeds).toBe(bookingData.additionalneeds);
 
     });
 
     test('Debe consultar la reserva creada', async () => {
 
-        // Act
-        const response = await apiClient.get(`/booking/${bookingId}`);
+        const booking = await getBooking(bookingId);
 
-        // Assert
-        expect(response.status).toBe(200);
-
-        expect(response.data.firstname).toBe(bookingData.firstname);
-        expect(response.data.lastname).toBe(bookingData.lastname);
-        expect(response.data.totalprice).toBe(bookingData.totalprice);
-        expect(response.data.depositpaid).toBe(bookingData.depositpaid);
-        expect(response.data.additionalneeds).toBe(bookingData.additionalneeds);
+        expect(booking.firstname).toBe(bookingData.firstname);
+        expect(booking.lastname).toBe(bookingData.lastname);
+        expect(booking.totalprice).toBe(bookingData.totalprice);
+        expect(booking.depositpaid).toBe(bookingData.depositpaid);
+        expect(booking.additionalneeds).toBe(bookingData.additionalneeds);
 
     });
 
     test('Debe actualizar la reserva', async () => {
 
-        // Arrange
         const updatedBooking = {
             firstname: "Ronald Updated",
             lastname: "Acevedo Updated",
@@ -65,22 +63,62 @@ describe('Booking API', () => {
             additionalneeds: "Lunch"
         };
 
-        // Act
-        const response = await apiClient.put(
-            `/booking/${bookingId}`,
+        const booking = await updateBooking(
+            bookingId,
             updatedBooking,
-            {
-                Cookie: `token=${token}`
-            }
+            token
         );
 
-        // Assert
-        expect(response.status).toBe(200);
-        expect(response.data.firstname).toBe(updatedBooking.firstname);
-        expect(response.data.lastname).toBe(updatedBooking.lastname);
-        expect(response.data.totalprice).toBe(updatedBooking.totalprice);
-        expect(response.data.depositpaid).toBe(updatedBooking.depositpaid);
-        expect(response.data.additionalneeds).toBe(updatedBooking.additionalneeds);
+        expect(booking.firstname).toBe(updatedBooking.firstname);
+        expect(booking.lastname).toBe(updatedBooking.lastname);
+        expect(booking.totalprice).toBe(updatedBooking.totalprice);
+        expect(booking.depositpaid).toBe(updatedBooking.depositpaid);
+        expect(booking.additionalneeds).toBe(updatedBooking.additionalneeds);
+
+    });
+
+    test('Debe actualizar parcialmente la reserva', async () => {
+
+        const partialUpdate = {
+            firstname: "Ronald PATCH",
+            additionalneeds: "Dinner"
+        };
+
+        const booking = await patchBooking(
+            bookingId,
+            partialUpdate,
+            token
+        );
+
+        expect(booking.firstname).toBe(partialUpdate.firstname);
+        expect(booking.additionalneeds).toBe(partialUpdate.additionalneeds);
+
+    });
+
+    test('Debe eliminar la reserva', async () => {
+
+        const response = await deleteBooking(
+            bookingId,
+            token
+        );
+
+        expect(response.status).toBe(201);
+
+    });
+
+    test('No debe encontrar una reserva eliminada', async () => {
+
+        try {
+
+            await getBooking(bookingId);
+
+            fail('La reserva aún existe.');
+
+        } catch (error) {
+
+            expect(error.response.status).toBe(404);
+
+        }
 
     });
 

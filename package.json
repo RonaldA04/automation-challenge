@@ -1,0 +1,30 @@
+{
+  "name": "automation-challenge",
+  "version": "1.0.0",
+  "description": "",
+  "main": "index.js",
+  "scripts": {
+    "test": "jest",
+    "test:api": "jest api",
+    "test:web": "jest tests",
+    "test:chrome": "cross-env BROWSER=chrome jest tests",
+    "test:edge": "cross-env BROWSER=edge jest tests"
+  },
+  "keywords": [],
+  "author": "",
+  "license": "ISC",
+  "type": "commonjs",
+  "dependencies": {
+    "axios": "^1.18.1",
+    "dotenv": "^17.4.2",
+    "selenium-webdriver": "^4.46.0"
+  },
+  "devDependencies": {
+    "chromedriver": "^151.0.0",
+    "cross-env": "^10.1.0",
+    "edgedriver": "^6.3.0",
+    "jest": "^30.4.2",
+    "jest-html-reporters": "^3.1.7",
+    "jest-junit": "^17.0.0"
+  }
+}

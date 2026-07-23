@@ -26,8 +26,16 @@ steps:
   displayName: 'Debug pipeline'
 
 - script: |
-    npm install
-  displayName: 'Install dependencies'
+    npm run test:all
+  displayName: 'Run Automation Tests'
+  env:
+    BASE_API_URL: $(BASE_API_URL)
+    BASE_WEB_URL: $(BASE_WEB_URL)
+    API_USERNAME: $(API_USERNAME)
+    API_PASSWORD: $(API_PASSWORD)
+    WEB_USERNAME: $(WEB_USERNAME)
+    WEB_PASSWORD: $(WEB_PASSWORD)
+    BROWSER: $(BROWSER)
 
 - script: |
     npm run test:all

@@ -26,6 +26,10 @@ steps:
   displayName: 'Debug pipeline'
 
 - script: |
+    npm install
+  displayName: 'Install dependencies'
+
+- script: |
     npm run test:all
   displayName: 'Run Automation Tests'
   env:
@@ -36,10 +40,6 @@ steps:
     WEB_USERNAME: $(WEB_USERNAME)
     WEB_PASSWORD: $(WEB_PASSWORD)
     BROWSER: $(BROWSER)
-
-- script: |
-    npm run test:all
-  displayName: 'Run Automation Tests'
 
 - task: PublishTestResults@2
   displayName: 'Publish Test Results'

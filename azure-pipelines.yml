@@ -29,16 +29,20 @@ steps:
 - powershell: |
     Write-Host "===== Chrome ====="
 
-    where.exe chrome
-    if ($LASTEXITCODE -ne 0) {
-      Write-Host "Chrome no encontrado en PATH"
+    try {
+      where.exe chrome
+    }
+    catch {
+      Write-Host "Chrome no está en el PATH (esto es normal)"
     }
 
     Write-Host ""
     Write-Host "===== Chrome Installation ====="
 
-    dir "C:\Program Files\Google\Chrome\Application" -ErrorAction SilentlyContinue
-    dir "C:\Program Files (x86)\Google\Chrome\Application" -ErrorAction SilentlyContinue
+    Get-ChildItem "C:\Program Files\Google\Chrome\Application" -ErrorAction SilentlyContinue
+    Get-ChildItem "C:\Program Files (x86)\Google\Chrome\Application" -ErrorAction SilentlyContinue
+
+    exit 0
   displayName: Verify Chrome
 
 - script: |

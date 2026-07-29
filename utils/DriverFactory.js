@@ -9,51 +9,94 @@ class DriverFactory {
 
         let driver;
 
-        switch (config.browser.toLowerCase()) {
+        console.log('===================================');
+        console.log('Inicializando Driver...');
+        console.log('Browser configurado:', config.browser);
+        console.log('===================================');
 
-            case 'edge':
+        try {
 
-                driver = await new Builder()
-                    .forBrowser('MicrosoftEdge')
-                    .setEdgeOptions(new edge.Options())
-                    .build();
+            switch (config.browser.toLowerCase()) {
 
-                break;
+                case 'edge':
 
-            case 'chrome':
+                    console.log('Configurando Microsoft Edge...');
 
-            default:
+                    const edgeOptions = new edge.Options();
 
-                const options = new chrome.Options();
+                    edgeOptions.addArguments(
+                        '--headless=new',
+                        '--no-sandbox',
+                        '--disable-dev-shm-usage',
+                        '--disable-gpu',
+                        '--window-size=1920,1080'
+                    );
 
-                options.addArguments(
-                    '--headless=new',
-                    '--no-sandbox',
-                    '--disable-dev-shm-usage',
-                    '--disable-gpu',
-                    '--window-size=1920,1080'
-                );
+                    console.log('Creando Edge Driver...');
 
-                driver = await new Builder()
-                    .forBrowser('chrome')
-                    .setChromeOptions(options)
-                    .build();
+                    driver = await new Builder()
+                        .forBrowser('MicrosoftEdge')
+                        .setEdgeOptions(edgeOptions)
+                        .build();
 
-                break;
+                    console.log('Edge Driver creado correctamente.');
+
+                    break;
+
+                case 'chrome':
+
+                default:
+
+                    console.log('Configurando Google Chrome...');
+
+                    const chromeOptions = new chrome.Options();
+
+                    chromeOptions.addArguments(
+                        '--headless=new',
+                        '--no-sandbox',
+                        '--disable-dev-shm-usage',
+                        '--disable-gpu',
+                        '--window-size=1920,1080'
+                    );
+
+                    console.log('Creando Chrome Driver...');
+
+                    driver = await new Builder()
+                        .forBrowser('chrome')
+                        .setChromeOptions(chromeOptions)
+                        .build();
+
+                    console.log('Chrome Driver creado correctamente.');
+
+                    break;
+            }
+
+            console.log('Configurando ventana...');
+
+            await driver.manage().window().maximize();
+
+            console.log('Configurando timeouts...');
+
+            await driver.manage().setTimeouts({
+                implicit: 5000,
+                pageLoad: 15000,
+                script: 15000
+            });
+
+            console.log('Driver inicializado correctamente.');
+
+            return driver;
+
+        } catch (error) {
+
+            console.error('===================================');
+            console.error('ERROR AL CREAR EL DRIVER');
+            console.error(error);
+            console.error('===================================');
+
+            throw error;
         }
-
-        // Configuración común para cualquier navegador
-        await driver.manage().window().maximize();
-
-        await driver.manage().setTimeouts({
-            implicit: 5000,
-            pageLoad: 15000,
-            script: 15000
-        });
-
-        return driver;
     }
-
 }
 
 module.exports = DriverFactory;

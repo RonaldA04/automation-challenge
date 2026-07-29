@@ -16,44 +16,38 @@ variables:
 
 steps:
 
-# Instalar Node
-- task: NodeTool@0
-  displayName: 'Install Node.js'
+- task: UseNode@1
+  displayName: Install Node
   inputs:
-    versionSpec: $(NODE_VERSION)
+    version: $(NODE_VERSION)
 
-# Verificar versiones
 - script: |
     node -v
     npm -v
-  displayName: 'Node Version'
+  displayName: Node Version
 
-# Verificar instalación de Chrome
 - powershell: |
     Write-Host "===== Chrome ====="
+
     where.exe chrome
-    where.exe chromedriver
+    if ($LASTEXITCODE -ne 0) {
+      Write-Host "Chrome no encontrado en PATH"
+    }
 
     Write-Host ""
-    Write-Host "===== Chrome Folder ====="
+    Write-Host "===== Chrome Installation ====="
+
     dir "C:\Program Files\Google\Chrome\Application" -ErrorAction SilentlyContinue
     dir "C:\Program Files (x86)\Google\Chrome\Application" -ErrorAction SilentlyContinue
-  displayName: 'Verify Chrome'
+  displayName: Verify Chrome
 
-# Instalar dependencias
 - script: |
     npm install
-  displayName: 'Install packages'
+  displayName: Install packages
 
-# Verificar Selenium Manager
-- script: |
-    npx selenium-manager --browser chrome
-  displayName: 'Verify Selenium Manager'
-
-# Ejecutar pruebas
 - script: |
     npm run test:all
-  displayName: 'Run Automation Tests'
+  displayName: Run Tests
   env:
     BASE_API_URL: $(BASE_API_URL)
     BASE_WEB_URL: $(BASE_WEB_URL)
@@ -63,19 +57,9 @@ steps:
     WEB_PASSWORD: $(WEB_PASSWORD)
     BROWSER: $(BROWSER)
 
-# Publicar resultados JUnit (si existen)
-- task: PublishTestResults@2
-  displayName: 'Publish Test Results'
-  condition: succeededOrFailed()
-  inputs:
-    testResultsFormat: 'JUnit'
-    testResultsFiles: '**/junit.xml'
-    failTaskOnFailedTests: false
-
-# Publicar reportes HTML
 - task: PublishBuildArtifacts@1
-  displayName: 'Publish HTML Report'
+  displayName: Publish Report
   condition: succeededOrFailed()
   inputs:
-    PathtoPublish: 'reports'
-    ArtifactName: 'AutomationReports'
+    PathtoPublish: reports
+    ArtifactName: AutomationReports

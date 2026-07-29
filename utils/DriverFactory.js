@@ -22,7 +22,7 @@ class DriverFactory {
 
                 case 'edge':
 
-                    console.log('Configurando Microsoft Edge...');
+                    console.log('Configurando Edge...');
 
                     const edgeOptions = new edge.Options();
 
@@ -39,14 +39,12 @@ class DriverFactory {
                         .setEdgeOptions(edgeOptions)
                         .build();
 
-                    console.log('Edge Driver creado correctamente.');
-
                     break;
 
                 case 'chrome':
                 default:
 
-                    console.log('Configurando Google Chrome...');
+                    console.log('Configurando Chrome...');
 
                     const chromeOptions = new chrome.Options();
 
@@ -63,12 +61,10 @@ class DriverFactory {
                         .setChromeOptions(chromeOptions)
                         .build();
 
-                    console.log('Chrome Driver creado correctamente.');
-
                     break;
             }
 
-            console.log('Configurando timeouts...');
+            console.log('Driver creado correctamente.');
 
             await driver.manage().setTimeouts({
                 implicit: 5000,
@@ -76,16 +72,24 @@ class DriverFactory {
                 script: 15000
             });
 
-            console.log('Driver inicializado correctamente.');
+            console.log('Timeouts configurados.');
 
             return driver;
 
         } catch (error) {
 
             console.error('===================================');
-            console.error('ERROR CREANDO EL DRIVER');
+            console.error('ERROR CREANDO DRIVER');
             console.error('Mensaje:', error.message);
-            console.error('Stack:', error.stack);
+            console.error('Nombre:', error.name);
+            console.error('Stack:');
+            console.error(error.stack);
+
+            if (error.cause) {
+                console.error('Cause:');
+                console.error(error.cause);
+            }
+
             console.error('===================================');
 
             throw error;

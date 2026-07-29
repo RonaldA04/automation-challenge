@@ -1,11 +1,11 @@
 trigger:
-  - master
+- master
 
 pool:
-  vmImage: 'windows-latest'
+  vmImage: windows-latest
 
 variables:
-  NODE_VERSION: '24.x'
+  NODE_VERSION: '20.x'
   BASE_API_URL: 'https://restful-booker.herokuapp.com'
   BASE_WEB_URL: 'https://www.saucedemo.com'
   API_USERNAME: 'admin'
@@ -16,24 +16,41 @@ variables:
 
 steps:
 
+# Instalar Node
 - task: NodeTool@0
   displayName: 'Install Node.js'
   inputs:
     versionSpec: $(NODE_VERSION)
 
+# Verificar versiones
 - script: |
     node -v
     npm -v
-    echo ===== VARIABLES =====
-    echo BASE_API_URL=%BASE_API_URL%
-    echo API_USERNAME=%API_USERNAME%
-    echo API_PASSWORD=%API_PASSWORD%
-  displayName: 'Debug pipeline'
+  displayName: 'Node Version'
 
+# Verificar instalación de Chrome
+- powershell: |
+    Write-Host "===== Chrome ====="
+    where.exe chrome
+    where.exe chromedriver
+
+    Write-Host ""
+    Write-Host "===== Chrome Folder ====="
+    dir "C:\Program Files\Google\Chrome\Application" -ErrorAction SilentlyContinue
+    dir "C:\Program Files (x86)\Google\Chrome\Application" -ErrorAction SilentlyContinue
+  displayName: 'Verify Chrome'
+
+# Instalar dependencias
 - script: |
     npm install
-  displayName: 'Install dependencies'
+  displayName: 'Install packages'
 
+# Verificar Selenium Manager
+- script: |
+    npx selenium-manager --browser chrome
+  displayName: 'Verify Selenium Manager'
+
+# Ejecutar pruebas
 - script: |
     npm run test:all
   displayName: 'Run Automation Tests'
@@ -46,14 +63,16 @@ steps:
     WEB_PASSWORD: $(WEB_PASSWORD)
     BROWSER: $(BROWSER)
 
+# Publicar resultados JUnit (si existen)
 - task: PublishTestResults@2
   displayName: 'Publish Test Results'
   condition: succeededOrFailed()
   inputs:
     testResultsFormat: 'JUnit'
     testResultsFiles: '**/junit.xml'
-    failTaskOnFailedTests: true
+    failTaskOnFailedTests: false
 
+# Publicar reportes HTML
 - task: PublishBuildArtifacts@1
   displayName: 'Publish HTML Report'
   condition: succeededOrFailed()

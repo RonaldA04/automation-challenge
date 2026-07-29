@@ -11,12 +11,14 @@ class DriverFactory {
 
         console.log('===================================');
         console.log('Inicializando Driver...');
-        console.log('Browser configurado:', config.browser);
+        console.log('Node:', process.version);
+        console.log('Selenium:', require('selenium-webdriver/package.json').version);
+        console.log('Browser:', config.browser);
         console.log('===================================');
 
         try {
 
-            switch (config.browser.toLowerCase()) {
+            switch ((config.browser || 'chrome').toLowerCase()) {
 
                 case 'edge':
 
@@ -26,8 +28,6 @@ class DriverFactory {
 
                     edgeOptions.addArguments(
                         '--headless=new',
-                        '--no-sandbox',
-                        '--disable-dev-shm-usage',
                         '--disable-gpu',
                         '--window-size=1920,1080'
                     );
@@ -44,7 +44,6 @@ class DriverFactory {
                     break;
 
                 case 'chrome':
-
                 default:
 
                     console.log('Configurando Google Chrome...');
@@ -53,8 +52,6 @@ class DriverFactory {
 
                     chromeOptions.addArguments(
                         '--headless=new',
-                        '--no-sandbox',
-                        '--disable-dev-shm-usage',
                         '--disable-gpu',
                         '--window-size=1920,1080'
                     );
@@ -71,10 +68,6 @@ class DriverFactory {
                     break;
             }
 
-            console.log('Configurando ventana...');
-
-            await driver.manage().window().maximize();
-
             console.log('Configurando timeouts...');
 
             await driver.manage().setTimeouts({
@@ -90,8 +83,9 @@ class DriverFactory {
         } catch (error) {
 
             console.error('===================================');
-            console.error('ERROR AL CREAR EL DRIVER');
-            console.error(error);
+            console.error('ERROR CREANDO EL DRIVER');
+            console.error('Mensaje:', error.message);
+            console.error('Stack:', error.stack);
             console.error('===================================');
 
             throw error;

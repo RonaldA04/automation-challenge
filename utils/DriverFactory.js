@@ -24,9 +24,19 @@ class DriverFactory {
 
             default:
 
+                const options = new chrome.Options();
+
+                options.addArguments(
+                    '--headless=new',
+                    '--no-sandbox',
+                    '--disable-dev-shm-usage',
+                    '--disable-gpu',
+                    '--window-size=1920,1080'
+                );
+
                 driver = await new Builder()
                     .forBrowser('chrome')
-                    .setChromeOptions(new chrome.Options())
+                    .setChromeOptions(options)
                     .build();
 
                 break;

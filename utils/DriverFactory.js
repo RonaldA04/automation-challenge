@@ -27,8 +27,6 @@ class DriverFactory {
                     const edgeOptions = new edge.Options();
 
                     edgeOptions.addArguments(
-                        '--headless=new',
-                        '--disable-gpu',
                         '--window-size=1920,1080'
                     );
 
@@ -48,10 +46,20 @@ class DriverFactory {
 
                     const chromeOptions = new chrome.Options();
 
+                    // Deshabilita Password Manager y advertencias
+                    chromeOptions.setUserPreferences({
+                        "credentials_enable_service": false,
+                        "profile.password_manager_enabled": false,
+                        "profile.password_manager_leak_detection": false
+                    });
+
                     chromeOptions.addArguments(
-                        '--headless=new',
-                        '--disable-gpu',
-                        '--window-size=1920,1080'
+                        '--window-size=1920,1080',
+                        '--disable-notifications',
+                        '--disable-save-password-bubble',
+                        '--disable-popup-blocking',
+                        '--disable-features=PasswordLeakDetection',
+                        '--disable-infobars'
                     );
 
                     console.log('Creando Chrome Driver...');
@@ -65,6 +73,8 @@ class DriverFactory {
             }
 
             console.log('Driver creado correctamente.');
+
+            await driver.manage().window().maximize();
 
             await driver.manage().setTimeouts({
                 implicit: 5000,

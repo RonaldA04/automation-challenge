@@ -10,9 +10,9 @@
   "scripts": {
     "test": "jest",
     "test:api": "jest api",
-    "test:web": "jest tests",
-    "test:chrome": "cross-env BROWSER=chrome jest tests",
-    "test:edge": "cross-env BROWSER=edge jest tests",
+    "test:web": "jest tests --runInBand",
+    "test:chrome": "cross-env BROWSER=chrome jest tests --runInBand",
+    "test:edge": "cross-env BROWSER=edge jest tests --runInBand",
     "test:all": "npm run test:api && npm run test:web"
   },
   "dependencies": {

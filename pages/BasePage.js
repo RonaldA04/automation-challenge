@@ -1,4 +1,4 @@
-const { By, until } = require('selenium-webdriver');
+const { until } = require('selenium-webdriver');
 
 class BasePage {
 
@@ -11,17 +11,44 @@ class BasePage {
     }
 
     async click(locator) {
+
         const element = await this.driver.wait(
             until.elementLocated(locator),
             10000
         );
 
+        await this.driver.wait(
+            until.elementIsVisible(element),
+            10000
+        );
+
+        await this.driver.wait(
+            until.elementIsEnabled(element),
+            10000
+        );
+
+        await this.driver.executeScript(
+            "arguments[0].scrollIntoView({block:'center'});",
+            element
+        );
+
+        // Espera un momento para evitar clics prematuros
+        await this.driver.sleep(300);
+
+        // Clic nativo de Selenium
         await element.click();
+
     }
 
     async type(locator, text) {
+
         const element = await this.driver.wait(
             until.elementLocated(locator),
+            10000
+        );
+
+        await this.driver.wait(
+            until.elementIsVisible(element),
             10000
         );
 
@@ -30,6 +57,7 @@ class BasePage {
     }
 
     async getText(locator) {
+
         const element = await this.driver.wait(
             until.elementLocated(locator),
             10000
@@ -39,6 +67,7 @@ class BasePage {
     }
 
     async isVisible(locator) {
+
         const element = await this.driver.wait(
             until.elementLocated(locator),
             10000
@@ -46,7 +75,6 @@ class BasePage {
 
         return element.isDisplayed();
     }
-
 }
 
 module.exports = BasePage;

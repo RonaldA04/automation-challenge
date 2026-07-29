@@ -41,7 +41,6 @@ describe('Purchase Flow', () => {
 
     test('Debe completar una compra exitosamente', async () => {
 
-        // Login
         await loginPage.open();
 
         await loginPage.login(
@@ -51,27 +50,22 @@ describe('Purchase Flow', () => {
 
         expect(await inventoryPage.getPageTitle()).toBe('Products');
 
-        // Agregar producto
         await inventoryPage.addBackpackToCart();
 
-        // Ir al carrito
         await inventoryPage.openCart();
 
         expect(await cartPage.getPageTitle()).toBe('Your Cart');
 
-        // Checkout
         await cartPage.goToCheckout();
 
         await checkoutPage.completeCheckout(
-        checkoutData.firstName,
-        checkoutData.lastName,
-        checkoutData.postalCode
+            checkoutData.firstName,
+            checkoutData.lastName,
+            checkoutData.postalCode
         );
 
-        // Finalizar compra
         await overviewPage.finishOrder();
 
-        // Validación final
         expect(
             await completePage.getConfirmationMessage()
         ).toBe('Thank you for your order!');
